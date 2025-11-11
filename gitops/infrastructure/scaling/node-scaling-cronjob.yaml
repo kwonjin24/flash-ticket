@@ -1,0 +1,109 @@
+# NodePool 활성화 CronJob (오후 7:52)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nodepool-activate
+  namespace: flash-ticket
+spec:
+  schedule: "41 5 * * *"  # UTC 05:41 (KST 14:41, 부하테스트용)
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: scaling-operator
+          tolerations:
+          - key: service-only
+            operator: Equal
+            value: "true"
+            effect: NoSchedule
+          containers:
+          - name: kubectl
+            image: bitnami/kubectl:latest
+            command:
+            - /bin/sh
+            - -c
+            - |
+              echo "⚡ Peak-time NodePool 활성화 시작..."
+              
+              # NodePool 생성
+              kubectl apply -f - <<EOF
+              apiVersion: karpenter.sh/v1beta1
+              kind: NodePool
+              metadata:
+                name: peak-time
+                labels:
+                  usage: peak-traffic
+              spec:
+                template:
+                  spec:
+                    requirements:
+                      - key: kubernetes.io/arch
+                        operator: In
+                        values: ["amd64"]
+                      - key: kubernetes.io/os
+                        operator: In
+                        values: ["linux"]
+                      - key: karpenter.sh/capacity-type
+                        operator: In
+                        values: ["spot", "on-demand"]
+                      - key: node.kubernetes.io/instance-type
+                        operator: In
+                        values: ["t3.large", "c5.large"]
+                      - key: topology.kubernetes.io/zone
+                        operator: In
+                        values: ["ap-northeast-2a", "ap-northeast-2b"]
+                    nodeClassRef:
+                      name: default
+                limits:
+                  cpu: 1000
+                disruption:
+                  consolidationPolicy: WhenEmpty
+                  consolidateAfter: 30m
+                  expireAfter: 60m
+              EOF
+              
+              # 결과 확인
+              echo "=== NodePool 상태 ==="
+              kubectl get nodepools
+              
+              echo "✅ Peak-time NodePool 활성화 완료!"
+          restartPolicy: OnFailure
+---
+# NodePool 비활성화 CronJob (오후 5:45)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nodepool-deactivate
+  namespace: flash-ticket
+spec:
+  schedule: "37 11 * * *"  # UTC 11:37 (KST 20:37, 파드 스케일다운 후)
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: scaling-operator
+          tolerations:
+          - key: service-only
+            operator: Equal
+            value: "true"
+            effect: NoSchedule
+          containers:
+          - name: kubectl
+            image: bitnami/kubectl:latest
+            command:
+            - /bin/sh
+            - -c
+            - |
+              echo "🔽 Peak-time NodePool 비활성화 시작..."
+              
+              # NodePool 삭제
+              kubectl delete nodepool peak-time --ignore-not-found=true
+              
+              # 결과 확인
+              echo "=== NodePool 상태 ==="
+              kubectl get nodepools
+              
+              echo "✅ Peak-time NodePool 비활성화 완료!"
+          restartPolicy: OnFailure

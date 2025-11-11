@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Database
+  DATABASE_URL: ""
+
+  # Redis
+  REDIS_HOST: ""
+  REDIS_PORT: ""
+  REDIS_PASSWORD: ""
+
+  # RabbitMQ
+  RABBITMQ_URL: ""
+  PAYMENT_REQUEST_QUEUE: ""
+  PAYMENT_RESULT_QUEUE: ""
+
+  # JWT
+  JWT_ACCESS_EXP: ""
+  JWT_REFRESH_EXP: ""
+
+  # Queue Settings
+  QUEUE_READY_CAPACITY: ""
+  QUEUE_GATE_TOKEN_TTL_MS: ""
+  QUEUE_PROMOTION_INTERVAL_MS: ""
+  QUEUE_WS_REFRESH_MS: ""
+
+  # Application
+  CLIENT_URL: ""
+  NODE_ENV: ""

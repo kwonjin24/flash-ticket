@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flash-api
+  namespace: flash-ticket
+  annotations:
+    argocd.argoproj.io/ignore-differences: |
+      jsonPointers:
+      - /spec/replicas
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flash-api
+  template:
+    metadata:
+      labels:
+        app: flash-api
+    spec:
+      # 고가용성을 위한 Pod 분산 설정
+      affinity:
+        # NodeGroup 우선, Karpenter 보조 사용
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: node-type
+                operator: In
+                values: ["service-dedicated"]
+          - weight: 50
+            preference:
+              matchExpressions:
+              - key: karpenter.sh/nodepool
+                operator: In
+                values: ["peak-time"]
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - flash-api
+              topologyKey: topology.kubernetes.io/zone
+      # 서비스 관련 모든 Taint 허용
+      tolerations:
+      - key: service-only
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
+      - key: karpenter.sh/disruption
+        operator: Exists
+        effect: NoSchedule
+      containers:
+        - name: api
+          image: 339712948064.dkr.ecr.ap-northeast-2.amazonaws.com/flash-tickets/api:04a8a4aaee01888fa4f6aed397e1bb9c2529f402
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4000
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          envFrom:
+            - secretRef:
+                name: api-secret
+            - configMapRef:
+                name: api-config
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 12
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 0
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flash-api
+  namespace: flash-ticket
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  selector:
+    app: flash-api
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000

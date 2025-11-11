@@ -1,0 +1,82 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node modules
+node_modules/
+api/node_modules/
+web/node_modules/
+pay/node_modules/
+
+# Build outputs
+dist/
+api/dist/
+web/dist/
+pay/dist/
+build/
+*.js.map
+coverage/
+.nyc_output/
+
+# TypeScript
+*.tsbuildinfo
+*.tsbuildinfo.*
+
+# OS artifacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE
+.tmp/
+tmp/
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+.project
+.classpath
+.settings/
+*.sublime-*
+
+# Docker
+*.tar
+*.tar.gz
+output/
+docker-compose.override.yml
+
+# Claude
+.claude/
+
+# pnpm
+.pnpm-store/
+.pnpm-debug.log
+
+# Cache
+.cache/
+.turbo/
+.next/
+.nuxt/
+.eslintcache
+
+# Lock files (keep pnpm-lock.yaml only)
+package-lock.json
+yarn.lock
+
+# apache jmeter logs
+stress_test/results/**/*.jtl
+stress_test/results/**/*.log
+
+**/.env.*

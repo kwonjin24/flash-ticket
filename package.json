@@ -1,0 +1,23 @@
+{
+  "name": "flash-tickets",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "engines": {
+    "node": "20.19.x"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n gateway,api,web,pay -c cyan,blue,magenta,green \"pnpm --dir gateway start:dev\" \"pnpm --dir api start:dev\" \"pnpm --dir web dev --host 127.0.0.1\" \"pnpm --dir pay dev\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "workspaces": [
+    "api",
+    "gateway",
+    "web",
+    "pay"
+  ],
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "packageManager": "pnpm@10.17.1"
+}

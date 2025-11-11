@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: flash-ticket
+data:
+  NODE_ENV: ""
+  LOAD_ENV_FILES: ""
+  PORT: ""
+  QUEUE_GATEWAY_PORT: ""
+  JWT_ACCESS_EXP: ""
+  JWT_REFRESH_EXP: ""
+  REDIS_HOST: ""
+  REDIS_PORT: ""
+  REDIS_TLS: ""
+  QUEUE_READY_CAPACITY: ""
+  QUEUE_GATE_TOKEN_TTL_MS: ""
+  QUEUE_PROMOTION_INTERVAL_MS: ""
+  QUEUE_WS_REFRESH_MS: ""
+  DATABASE_SSL_MODE: ""
